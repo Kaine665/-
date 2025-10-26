@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>图书详情 · 图书借阅系统</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="min-h-screen bg-slate-50">
+  
+  <!-- Header -->
+  <header class="bg-white border-b">
+    <div class="max-w-3xl mx-auto px-4 py-4 flex items-center gap-3">
+      <a href="2-library.html" class="text-slate-600 hover:underline">← 返回书库</a>
+      <a href="4-my.html" class="ml-auto text-indigo-700 hover:underline">我的借阅</a>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="max-w-3xl mx-auto px-4 py-6" id="root"></main>
+
+<script>
+// 图书详细数据
+const BOOKS = {
+  b1: {
+    title: '深入浅出计算机网络',
+    author: '谢希仁',
+    tag: '网络',
+    desc: '本书从基础到实践，全面讲解计算机网络原理。涵盖 TCP/IP、HTTP、DNS 等核心协议，适合初学者和进阶读者。',
+    cover: 'https://picsum.photos/seed/net/640/360',
+    isbn: '978-7-115-12345-6',
+    publisher: '人民邮电出版社',
+    year: '2024'
+  },
+  b2: {
+    title: 'JavaScript权威指南',
+    author: 'David Flanagan',
+    tag: '前端',
+    desc: '前端开发者案头必备参考书，深入讲解 JavaScript 语言特性、DOM 操作、异步编程等核心知识。',
+    cover: 'https://picsum.photos/seed/js/640/360',
+    isbn: '978-7-111-23456-7',
+    publisher: '机械工业出版社',
+    year: '2023'
+  },
+  b3: {
+    title: '操作系统导论',
+    author: 'Remzi Arpaci',
+    tag: '系统',
+    desc: '系统地介绍操作系统的核心概念：进程、线程、内存管理、文件系统等，理论与实践结合。',
+    cover: 'https://picsum.photos/seed/os/640/360',
+    isbn: '978-7-115-34567-8',
+    publisher: '人民邮电出版社',
+    year: '2023'
+  },
+  b4: {
+    title: '数据库系统概念',
+    author: 'Silberschatz',
+    tag: '数据库',
+    desc: '数据库领域经典教材，涵盖关系模型、SQL、事务处理、并发控制等核心内容。',
+    cover: 'https://picsum.photos/seed/db/640/360',
+    isbn: '978-7-111-45678-9',
+    publisher: '机械工业出版社',
+    year: '2022'
+  },
+  b5: {
+    title: '现代软件工程',
+    author: '胡乔',
+    tag: '工程',
+    desc: '介绍现代软件工程方法与实践，包括敏捷开发、DevOps、持续集成等前沿理念。',
+    cover: 'https://picsum.photos/seed/se/640/360',
+    isbn: '978-7-115-56789-0',
+    publisher: '人民邮电出版社',
+    year: '2024'
+  },
+  b6: {
+    title: '算法导论',
+    author: 'Thomas H. Cormen',
+    tag: '算法',
+    desc: '算法领域权威教材，系统讲解数据结构、算法设计与分析技术。',
+    cover: 'https://picsum.photos/seed/algo/640/360',
+    isbn: '978-7-111-67890-1',
+    publisher: '机械工业出版社',
+    year: '2023'
+  },
+  b7: {
+    title: '深度学习',
+    author: 'Ian Goodfellow',
+    tag: 'AI',
+    desc: '深度学习领域经典著作，涵盖神经网络、卷积网络、循环网络等核心技术。',
+    cover: 'https://picsum.photos/seed/dl/640/360',
+    isbn: '978-7-115-78901-2',
+    publisher: '人民邮电出版社',
+    year: '2023'
+  },
+  b8: {
+    title: '设计模式',
+    author: 'Gang of Four',
+    tag: '设计',
+    desc: '软件设计模式的开山之作，介绍 23 种经典设计模式及其应用场景。',
+    cover: 'https://picsum.photos/seed/dp/640/360',
+    isbn: '978-7-111-89012-3',
+    publisher: '机械工业出版社',
+    year: '2022'
+  },
+};
+
+// 获取图书 ID
+const q = new URLSearchParams(location.search);
+const id = q.get('id') || 'b1';
+const b = BOOKS[id];
+
+// 如果图书不存在，跳转回书库
+if (!b) {
+  alert('图书不存在');
+  location.href = '2-library.html';
+}
+
+// 借阅功能
+function borrow() {
+  const me = JSON.parse(localStorage.getItem('demo_user') || '{}');
+  const list = JSON.parse(localStorage.getItem('borrowed') || '[]');
+  
+  // 检查是否已借阅
+  if (list.find(x => x.id === id)) {
+    alert('你已借阅本书');
+    return;
+  }
+  
+  // 添加借阅记录
+  list.push({
+    id,
+    title: b.title,
+    time: new Date().toLocaleString('zh-CN'),
+    user: me.name || '访客'
+  });
+  
+  localStorage.setItem('borrowed', JSON.stringify(list));
+  alert('✅ 借阅成功！已加入"我的借阅"');
+}
+
+// 渲染页面
+document.getElementById('root').innerHTML = `
+  <div class="bg-white border rounded-2xl overflow-hidden shadow">
+    <img src="${b.cover}" class="w-full h-60 object-cover" alt="${b.title}">
+    
+    <div class="p-6">
+      <div class="flex items-start justify-between">
+        <div>
+          <h1 class="text-2xl font-semibold text-slate-800">${b.title}</h1>
+          <p class="text-slate-500 mt-1">${b.author} · ${b.tag}</p>
+        </div>
+        <span class="px-3 py-1 rounded-full bg-indigo-100 text-indigo-700 text-sm font-medium">
+          ${b.tag}
+        </span>
+      </div>
+      
+      <div class="mt-4 pt-4 border-t">
+        <p class="text-slate-700 leading-relaxed">${b.desc}</p>
+      </div>
+      
+      <div class="mt-4 pt-4 border-t grid grid-cols-3 gap-4 text-sm">
+        <div>
+          <div class="text-slate-500">ISBN</div>
+          <div class="font-medium text-slate-800 mt-1">${b.isbn}</div>
+        </div>
+        <div>
+          <div class="text-slate-500">出版社</div>
+          <div class="font-medium text-slate-800 mt-1">${b.publisher}</div>
+        </div>
+        <div>
+          <div class="text-slate-500">出版年份</div>
+          <div class="font-medium text-slate-800 mt-1">${b.year}</div>
+        </div>
+      </div>
+      
+      <div class="mt-6 flex gap-3">
+        <button 
+          onclick="borrow()" 
+          class="flex-1 px-4 py-2 rounded-lg bg-indigo-600 text-white hover:bg-indigo-700 transition-colors font-medium"
+        >
+          📖 借阅此书
+        </button>
+        <a 
+          href="2-library.html" 
+          class="px-4 py-2 rounded-lg border hover:bg-slate-50 transition-colors"
+        >
+          返回
+        </a>
+      </div>
+    </div>
+  </div>
+`;
+</script>
+
+</body>
+</html>
+
